@@ -112,9 +112,9 @@ main.wrap { padding: 16px 0 56px; }
 .quick__a:hover { border-color: var(--line-strong); transform: translateY(-2px); }
 .quick__a b { font: 600 16.5px/1.2 var(--display); }
 .quick__a small { margin-top: 4px; font-size: 13px; line-height: 1.35; color: var(--dim); }
-.quick__a--bf, .quick__a--main:first-child { background: var(--primary); border-color: transparent; }
-.quick__a--bf small, .quick__a--main:first-child small { color: #ecebfa; }
-.quick__a--bf:hover, .quick__a--main:first-child:hover { background: var(--primary-hi); border-color: transparent; }
+.quick__a--sale, .quick__a--main:first-child { background: var(--primary); border-color: transparent; }
+.quick__a--sale small, .quick__a--main:first-child small { color: #ecebfa; }
+.quick__a--sale:hover, .quick__a--main:first-child:hover { background: var(--primary-hi); border-color: transparent; }
 .quick__a--main { background: #1b1838; border-color: var(--line-strong); }
 /* five links (once the sale link has removed itself): the first one takes the full row, so no cell stays empty */
 .quick__a:first-child:nth-last-child(odd) { grid-column: 1 / -1; }
@@ -141,22 +141,22 @@ a:hover > .go { color: var(--accent); transform: translateX(3px); }
 .promo small { display: block; margin-top: 14px; color: var(--dim); font-size: 13px; line-height: 1.5; }
 .promo__visual { position: relative; min-width: 0; }
 
-/* Black Friday (owner 12 Nov 2026): the look of the store's Black Friday page, chrome title on deep violet.
+/* Seasonal offer.
    Panel and quick link carry data-until and remove themselves when the sale ends (inline script in index.html). */
-.bf-promo { border-color: var(--line-strong);
+.sale-promo { border-color: var(--line-strong);
   background:
     radial-gradient(70% 80% at 76% 34%, rgba(85, 52, 235, .62), transparent 72%),
     radial-gradient(46% 60% at 4% 104%, rgba(169, 139, 255, .20), transparent 70%),
     linear-gradient(135deg, #1c1247 0%, #130c30 46%, #0a0a0f 100%);
   backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: 0 30px 80px -50px #5534eb; }
-.bf-promo .promo__visual { order: -1; padding: 6px 0 26px; }
-.bf-promo .promo__visual img { width: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
-.bf-promo h2 { font-weight: 500; }
-.bf-promo p { color: #d6d3e6; }
-.bf-promo p b { color: #fff; font-weight: 600; }
-.bf-promo small { color: #c9c6dc; }
-.bf-promo .kicker { color: #e4dcff; }
-.bf-promo__end { display: block; margin: 0 0 20px; font: 600 12px/1.5 var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
+.sale-promo .promo__visual { order: -1; padding: 6px 0 26px; }
+.sale-promo .promo__visual img { width: 100%; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
+.sale-promo h2 { font-weight: 500; }
+.sale-promo p { color: #d6d3e6; }
+.sale-promo p b { color: #fff; font-weight: 600; }
+.sale-promo small { color: #c9c6dc; }
+.sale-promo .kicker { color: #e4dcff; }
+.sale-promo__end { display: block; margin: 0 0 20px; font: 600 12px/1.5 var(--text); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); }
 .sticker { position: absolute; z-index: 1; padding: 6px 11px; border-radius: 4px; font: 700 12px/1.25 var(--display); white-space: nowrap;
   box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .8); }
 .sticker--code { left: 0; bottom: 0; background: #b3400d; color: #fff; transform: rotate(-3deg); }
@@ -277,7 +277,7 @@ a:hover > .go { color: var(--accent); transform: translateX(3px); }
   .block h2 { font-size: 29px; }
   .promo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 32px; margin-top: 28px; padding: 36px; }
   .promo .btn { width: auto; }
-  .bf-promo .promo__visual { order: 0; padding: 0 0 30px; }
+  .sale-promo .promo__visual { order: 0; padding: 0 0 30px; }
   .gear { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .plat { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; padding: 32px; }
   .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -309,7 +309,7 @@ a:hover > .go { color: var(--accent); transform: translateX(3px); }
   .block h2 { font-size: 33px; }
   .promo { gap: 56px; margin-top: 40px; padding: 56px 64px; }
   .promo p { font-size: 17px; }
-  .bf-promo .promo__visual { padding: 0 3% 34px; }
+  .sale-promo .promo__visual { padding: 0 3% 34px; }
   .sticker { font-size: 14px; padding: 7px 13px; }
   .plat { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px; padding: 44px 48px; }
   .cards { grid-template-columns: repeat(6, minmax(0, 1fr)); }

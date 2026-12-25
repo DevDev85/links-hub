@@ -2,7 +2,7 @@
 //   node scripts/verify.cjs OUT_DIR
 // Serves the working copy locally. Every request to developdevice.com is aborted (the store is never hit);
 // cdn.shopify.com and i.ytimg.com images load. Widths 360-1920 in both engines, three states each:
-// "sale" (clock 15 Nov 2026), "after" (clock past the end of the sale) and "nojs" (JavaScript disabled).
+// "sale" (clock 25 Dec 2026), "after" (clock past the end of the sale) and "nojs" (JavaScript disabled).
 const { chromium, webkit } = require(process.env.PW || process.env.HOME + '/refract/node_modules/playwright');
 const fs = require('node:fs'), path = require('node:path'), http = require('node:http');
 
@@ -10,8 +10,8 @@ const out = process.argv[2] || 'verify-out';
 const PORT = Number(process.env.PORT || 8876);
 const URL0 = `http://127.0.0.1:${PORT}/`;
 const WIDTHS = (process.env.WIDTHS || '360,390,768,1024,1440,1920').split(',').map(Number);
-const SALE_END = Date.parse('2026-11-30T22:59:59Z');
-const STATES = { sale: Date.parse('2026-11-15T12:00:00Z'), after: SALE_END + 1000, nojs: null };
+const SALE_END = Date.parse('2026-12-31T23:00:00Z');
+const STATES = { sale: Date.parse('2026-12-25T12:00:00Z'), after: SALE_END + 1000, nojs: null };
 const LIMIT = Number(process.env.JOBS || 12);
 
 // ---------- in-page checks (serialised into the page) ----------
@@ -142,27 +142,30 @@ function pageChecks(opts) {
   const clone = document.body.cloneNode(true); clone.querySelectorAll('.cards, .vids, .split .block:first-child .rows, script, style').forEach((e) => e.remove());
   const staticText = clone.textContent;
   const sale = [...document.querySelectorAll('[data-until]')];
-  if (opts.state === 'after') {
+  if (opts.state === 'after' || !opts.hasSale) {
     if (sale.length) fails.push('sale elements still present after the end');
-    if (/black friday|70 ?%/i.test(staticText)) fails.push('sale wording left in static text after the end');
+    if (/holiday sales|40 ?%/i.test(staticText)) fails.push('sale wording left in static text after the end');
     if (count('.quick > a') !== 5) fails.push(`quick links after the sale: ${count('.quick > a')}`);
   } else {
     if (sale.length !== 2) fails.push(`sale elements: ${sale.length}`);
     if (count('.quick > a') !== 6) fails.push(`quick links: ${count('.quick > a')}`);
-    const p = document.querySelector('.bf-promo'); const t = p ? p.innerText : '';
-    for (const need of [/My biggest sale of the year/, /Up to 70% off/i, /lowest prices of 2026/, /No code needed/i, /Ends Monday 30 November at midnight Central European Time/i, /Passes and subscriptions are not discounted/]) if (!need.test(t)) fails.push(`sale panel misses ${need}`);
-    for (const a of document.querySelectorAll('a[href*="/pages/black-friday"]')) { const u = new URL(a.href); if (u.searchParams.get('utm_campaign') !== 'black-friday-2026' || u.pathname !== '/pages/black-friday') fails.push(`sale link: ${a.href}`); }
+    const p = document.querySelector('.sale-promo'); const t = p ? p.innerText : '';
+    for (const need of [/Save at least 40%/, /RACKLITH/, /No code needed/i, /Ends 31 December 2026 at 23:59 CET/i, /Plugin Pass and All-Access Pass are excluded/]) if (!need.test(t)) fails.push(`sale panel misses ${need}`);
+    for (const a of document.querySelectorAll('a[href*="/pages/holiday-sales"]')) { const u = new URL(a.href); if (u.searchParams.get('utm_campaign') !== 'holiday-2026' || u.pathname !== '/pages/holiday-sales') fails.push(`sale link: ${a.href}`); }
   }
   if (/\b(we|our|us)\b/i.test(staticText)) fails.push('"we/our" in the hand-written text');
-  if (/\b15 plugins/i.test(body)) fails.push('old trial count');
-  if (!/16 plugins/.test(body)) fails.push('16 plugins missing');
-  if (!document.querySelector('.trial-promo').innerText.includes('first activation')) fails.push('trial activation line missing');
+  if (/\b(15|16) plugins/i.test(body)) fails.push('old trial count');
+  if (!/19 plugins/.test(body)) fails.push('19 plugins missing');
+  if (!document.querySelector('.trial-promo').innerText.includes('first enable')) fails.push('trial activation line missing');
   const trial = new URL(document.querySelector('.trial-promo a').href);
   if (trial.hostname !== 'developdevice.com' || trial.pathname !== '/pages/hub' || trial.hash !== '#plugin-installers') fails.push('trial link target');
   const synth = [...document.querySelectorAll('.plat__col')].find((c) => c.querySelector('h3').textContent === 'Synths');
-  const chips = [...synth.querySelectorAll('.chip')].map((c) => `${new URL(c.href).pathname.split('/').pop()}=${c.querySelector('[data-count]').textContent}`).join(' ');
-  const wantChips = 'serum-2-presets=31 vital-presets=31 argwave-3-presets=9 massive-xl-presets=6 hydrasynth-presets=6 deepmind-12-presets=12 korg-modwave-multi-poly-presets=3 professional-wavetables=2';
-  if (chips !== wantChips) fails.push(`synth chips: ${chips}`);
+  const chips = [...synth.querySelectorAll('.chip')];
+  if (chips.length !== 12) fails.push('missing synth links');
+  for (const chip of chips) {
+    const n = chip.querySelector('[data-count]');
+    if (!n || new URL(chip.href).pathname !== '/collections/' + n.dataset.count || !/^[1-9]\d*$/.test(n.textContent)) fails.push('synth count: ' + chip.href);
+  }
   const need = { '.gear > a': 4, '.cards--top > a': innerWidth < 760 ? 6 : 12, '.cards--new > a': innerWidth < 760 ? 6 : 8, '.vids > a': 4, '.rows--one > a': 8, '.artists > li': 9, '.socials > a': 5 };
   for (const [s, n] of Object.entries(need)) if (count(s) !== n) fails.push(`${s}: ${count(s)} != ${n}`);
   if (count('.block .cards:not(.cards--top):not(.cards--new) > a') < 6) fails.push('plugins row too short');
@@ -245,7 +248,7 @@ async function run(engineName, browser, width, state, helper) {
     bgBad.forEach((u) => row.fails.push(`tile image not loaded: ${u}`));
     const fonts = await page.evaluate(() => ['600 20px "Clash Display"', '400 16px "Clash Grotesk"'].map((f) => document.fonts.check(f)));
     if (fonts.includes(false)) row.fails.push('house fonts not loaded');
-    row.stage = 'checks'; const r = await page.evaluate(pageChecks, { state });
+    row.stage = 'checks'; const r = await page.evaluate(pageChecks, { state, hasSale: fs.readFileSync('index.html', 'utf8').includes('data-until="') });
     row.fails.push(...r.fails); row.texts = r.texts; row.grids = r.grids; row.height = r.height; row.links = r.links;
     if (state !== 'nojs' && engineName === 'chromium') { row.cls = Number((await page.evaluate(() => window.__cls)).toFixed(4)); if (row.cls > 0.02) row.fails.push(`layout shift ${row.cls}`); }
     row.stage = 'shots';

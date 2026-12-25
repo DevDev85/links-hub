@@ -48,20 +48,15 @@ CSS copy and the data regions. Screenshots and `result.json` land in `OUT_DIR`.
 
 `links` CNAME → `<github-user>.github.io` (Shopify admin → Settings → Domains → DNS; names there are relative).
 
-## Free trials
+## Free trials and Central
 
-Free 7-day trials are a highlighted quick link and a full-width panel below the header. Both lead to
-`/pages/hub#plugin-installers`: no login or order to download; sign-in and the seven-day clock start at activation.
-The panel shows the actual ArgWave 3 product image. It is outside the hourly generated regions, so store data updates
-preserve it. The number of plugins and apps with a trial is written in three places (quick link, panel text, image
-alt) and in the About text.
+The trial links open the Hub installer list at `/pages/hub#plugin-installers`. The trial starts when the user
+first enables a product in Develop Device Central. The Central quick link opens the app download section at
+`/pages/hub#plugins-apps-manager`. Check the trial count in the quick link against the distinct installer cards
+on the Hub. The apps collection also contains a bundle, so its product count differs.
 
-## Black Friday (12 November 2026)
+## Holiday Sales
 
-The first quick link and the first panel lead to `/pages/black-friday` (UTM `utm_campaign=black-friday-2026`): up to
-70% off, the lowest prices of 2026 already applied on the product pages, no code; passes and subscriptions are not
-discounted. The chrome title is the store's own campaign art (`assets/img/black-friday-title.webp`). Both elements
-carry `data-until="2026-11-30T22:59:59Z"` (midnight Central European Time) and an inline script removes every
-`[data-until]` element after that moment; the trials link then becomes the filled first link and the quick links
-re-flow without an empty cell. After 30 November: nothing to do, it removes itself. The markup, its CSS
-(`.bf-promo`, `.sticker`, `.quick__a--bf`) and the two title images can be deleted at any later edit.
+The first quick link and the RACKLITH panel use the store campaign `holiday-2026`. Both expire at the end of
+31 December 2026 in Prague. The inline script removes expired elements on page load. The hourly refresh removes
+the same link and section from the static HTML on the first successful publication after expiry.

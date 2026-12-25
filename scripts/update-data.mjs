@@ -14,6 +14,7 @@ const img = (src, w, h) => src + (src.includes("?") ? "&" : "?") + `width=${w}&h
 const short = (t) => t.replace(/:.*$/, "").trim();
 const kind = (p) => {
   const t = `${p.product_type || ""} ${p.title}`;
+  if (["plugin-pass", "all-access-subscription"].includes(p.handle)) return "Subscription";
   if (/serum|vital|wavetable|synth|massive xl|hydrasynth|deepmind|modwave|multi\/poly/i.test(t) && !/plugin/i.test(t)) return "Synth presets";
   if (/midi/i.test(t) && !/humaniz|convert/i.test(t)) return "Drum MIDI";
   if (/plugin|\bapp\b|vst|humaniz|convert/i.test(t)) return "Plugin";
@@ -49,6 +50,10 @@ const products = async (handle, limit) => (await get(`${STORE}/collections/${han
 
 let html = await readFile("index.html", "utf8");
 const before = html;
+// Remove expired offers from the static page too, including for readers without JavaScript.
+const now = Date.now();
+html = html.replace(/<(a|section) [^>]*data-until="([^"]+)"[^>]*>[\s\S]*?<\/\1>/g,
+  (block, tag, until) => now >= Date.parse(until) ? "" : block);
 const put = (name, body) => {
   const re = new RegExp(`(<!-- data:${name}:start -->\\n)[\\s\\S]*?(\\n\\s*<!-- data:${name}:end -->)`);
   if (body) html = html.replace(re, `$1${body}$2`);
